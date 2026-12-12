@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/trickofdjequip/dlive-peq-calibration/main/schema/dlive_peq_width.schema.json",
+  "title": "dLive PEQ width calibration",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "index_base",
+    "width_count",
+    "formula",
+    "k_nodes",
+    "widths"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "generated_utc": { "type": "string" },
+    "index_base": { "const": 0 },
+    "width_count": { "const": 25 },
+    "width_labels": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 25,
+      "maxItems": 25
+    },
+    "formula": { "type": "string" },
+    "k_interpolation": { "type": "string" },
+    "width_selection": { "type": "string" },
+    "k_nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["abs_gain_db", "k"],
+        "properties": {
+          "abs_gain_db": { "type": "number", "minimum": 0 },
+          "k": { "type": "number", "minimum": 0 },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "widths": {
+      "type": "array",
+      "minItems": 25,
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "required": [
+          "index", "label", "bw_12_db_oct", "bw_6_db_oct", "bw_3_db_oct",
+          "q_12_db", "q_6_db", "q_3_db", "gain_exponent"
+        ],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0, "maximum": 24 },
+          "label": { "type": "string" },
+          "bw_12_db_oct": { "type": "number", "exclusiveMinimum": 0 },
+          "bw_6_db_oct": { "type": "number", "exclusiveMinimum": 0 },
+          "bw_3_db_oct": { "type": "number", "exclusiveMinimum": 0 },
+          "q_12_db": { "type": "number", "exclusiveMinimum": 0 },
+          "q_6_db": { "type": "number", "exclusiveMinimum": 0 },
+          "q_3_db": { "type": "number", "exclusiveMinimum": 0 },
+          "gain_exponent": { "type": "number", "exclusiveMinimum": 0 },
+          "bw_6_over_12": { "type": "number" },
+          "bw_3_over_12": { "type": "number" }
+        }
+      }
+    },
+    "shelf": {
+      "type": "object",
+      "properties": {
+        "low_shelf": { "type": "object" },
+        "high_shelf": { "type": "object" }
+      }
+    },
+    "filters": { "type": "object" },
+    "symmetry": { "type": "object" },
+    "validation": { "type": "object" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "mapping_examples": { "type": "array", "items": { "type": "object" } }
+  }
+}

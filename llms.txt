@@ -1,0 +1,48 @@
+# dLive PEQ calibration
+
+> Measured width, Q, gain law and shelf behaviour of the Allen & Heath dLive
+> parametric EQ, plus a ReaEQ-to-dLive mapping. Use this instead of assuming
+> dLive Width labels are ReaEQ octave widths.
+
+## Canonical files
+
+- data/dlive_peq_width.json — machine-readable dataset: 25 widths, B12/B6/B3, Q, gain exponents, k nodes, shelf factors, limitations. Start here.
+- data/width_bw_by_gain.csv — flat table: width_index, width_label, b12, bw_p6, bw_m6, bw_p3, bw_m3, q_p6, q_m6, q_p3, q_m3, ratio_p6, ratio_m6, ratio_p3, ratio_m3, per_width_exponent_a.
+- data/dlive_width_map_2d.csv — matrix: ReaEQ bandwidth (oct) × band gain (dB) → dLive width label.
+- data/dlive_width_map_long.csv — same mapping in tidy long form.
+- schema/dlive_peq_width.schema.json — JSON schema.
+- docs/dlive-peq-reference.md — dLive PEQ parameters, scene encoding, MIDI width list.
+- docs/reaeq-to-dlive-mapping.md — mapping rules, formula, examples, limitations.
+- docs/measurement-method.md — REW measurement and validation.
+- examples/map_width.py — standalone Python mapper.
+- examples/map_width.js — standalone JavaScript mapper.
+
+## Quick facts
+
+- dLive PEQ has 4 bands. Width is a discrete parameter with 25 values, index 0..24.
+- Width labels: 1.5, 1.4, 1.3, 1.2, 1.1, 1, 0.95, 0.9, 0.85, 0.8, 3/4, 0.7, 2/3, 0.6, 0.55, 0.5, 0.45, 0.4, 1/3, 0.3, 1/4, 0.2, 1/6, 0.13, 1/9.
+- A label is NOT a ReaEQ octave width. At +12 dB, label 2/3 behaves like ReaEQ BW ≈ 1.683 oct.
+- Width is gain dependent: at ±3 dB the same index is 15–23% wider than at ±12 dB.
+- Gain sign does not matter: +6 vs −6 and +3 vs −3 differ by <0.001 oct.
+- dLive shelves have no width/Q. Low-shelf half-gain point is at 2.52371 × f0; high-shelf at 0.399608 × f0. Scale the dLive frequency accordingly.
+
+## Mapping formula
+
+bw(i, gain_db) = bw_12_db_oct[i] * k(abs(gain_db)) ** gain_exponent[i]
+
+k nodes: |gain|=3 → 1.1977525; |gain|=6 → 1.1535464; |gain|=12 → 1.0.
+Interpolate linearly between nodes; clamp outside 3..12 dB.
+Choose index i in 0..24 minimizing abs(bw(i,gain_db) - reaeq_bw_oct).
+
+## Examples
+
+ReaEQ BW 0.75 oct → +12 dB: index 19 (label 0.3); +6 dB: index 20 (1/4); +3 dB: index 20 (1/4).
+ReaEQ BW 1.0 oct → +12 dB: index 17 (0.4); +6 dB: index 18 (1/3); +3 dB: index 19 (0.3).
+ReaEQ BW 1.5 oct → +12 dB: index 13 (0.6); +6 dB: index 15 (0.5); +3 dB: index 15 (0.5).
+
+## Limits
+
+- Narrowest dLive width ≈ 0.318 oct ReaEQ-equivalent at +12 dB; 0.374 at +6 dB; 0.390 at +3 dB.
+- High shelves above ~8 kHz are clamped by the 20 kHz dLive limit.
+- Shelf scaling measured at +12 dB only.
+- Gain law measured at |gain| 3, 6, 12 dB.

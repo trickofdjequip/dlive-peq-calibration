@@ -1,0 +1,497 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Allen & Heath dLive PEQ width and shelf calibration",
+  "description": "Measured ReaEQ-equivalent half-gain bandwidth for the 25 dLive PEQ width values, with gain dependence and shelf-frequency correction.",
+  "generated_utc": "2026-12-12T14:54:13+00:00",
+  "source": {
+    "console": "Allen & Heath dLive, firmware 2.12",
+    "measurement": "REW 512k log swept sine, 2 sweeps at -30 dBFS, no timing reference",
+    "interface": "Universal Audio Thunderbolt",
+    "sample_rate_hz": 48000,
+    "method": "Electrical loopback through one dLive input channel; PEQ bypass reference; 1 kHz bell; REW SPL magnitude normalized by bypass",
+    "raw_data_included": false
+  },
+  "units": {
+    "bandwidth": "octaves (half-gain width, ReaEQ-equivalent)",
+    "gain": "dB",
+    "frequency": "Hz",
+    "q": "dimensionless"
+  },
+  "index_base": 0,
+  "width_count": 25,
+  "reference": {
+    "f0_hz": 1000.0,
+    "gain_db": 12.0,
+    "note": "bw_12_db_oct is measured at +12 dB; negative gains are symmetric to within 0.001 octave."
+  },
+  "formula": "bw(i, gain_db) = bw_12_db_oct[i] * k(abs(gain_db)) ** gain_exponent[i]",
+  "k_nodes": [
+    {
+      "abs_gain_db": 3.0,
+      "k": 1.1977525276574719,
+      "source": "measured"
+    },
+    {
+      "abs_gain_db": 6.0,
+      "k": 1.153546401126769,
+      "source": "measured"
+    },
+    {
+      "abs_gain_db": 12.0,
+      "k": 1.0,
+      "source": "reference"
+    }
+  ],
+  "k_interpolation": "Piecewise linear between nodes. |gain| <= 3 uses k(3). |gain| >= 12 uses k=1.0.",
+  "width_selection": "Choose the index i in 0..24 minimizing abs(bw(i,gain_db) - reaeq_bw_oct). Clamp to 0..24.",
+  "shelf": {
+    "note": "dLive shelves have no width/Q parameter. The frequency is shifted so the half-gain point matches ReaEQ.",
+    "low_shelf": {
+      "dlive_freq_scale": 0.396241,
+      "measured_ratio_half_gain_to_f0": 2.52371,
+      "formula": "f_dlive = clamp(f_reaeq * 0.396241, 20, 20000)"
+    },
+    "high_shelf": {
+      "dlive_freq_scale": 2.502452,
+      "measured_ratio_half_gain_to_f0": 0.399608,
+      "formula": "f_dlive = clamp(f_reaeq * 2.502452, 20, 20000)"
+    }
+  },
+  "filters": {
+    "hpf": "20 Hz..2 kHz; slopes 6/12/18/24 dB/oct; Butterworth/Bessel. Measured -3 dB point within 0.26% of nominal.",
+    "lpf": "20 Hz..20 kHz; fixed 12 dB/oct. Measured -3 dB point within 0.26% of nominal."
+  },
+  "symmetry": {
+    "plus6_vs_minus6_max_abs_oct": 0.0007611,
+    "plus3_vs_minus3_max_abs_oct": 0.0008,
+    "conclusion": "The width law depends on |gain|, not on gain sign."
+  },
+  "validation": {
+    "new_measurements": 100,
+    "old_measurements": 51,
+    "missing_labels": [
+      "DL_real_vocal",
+      "RE_real_vocal"
+    ],
+    "repeatability_w12_plus6_max_abs_db": 0.0123,
+    "repeatability_w12_plus6_rms_db": 0.0045,
+    "model_max_error_oct": 0.0016
+  },
+  "limitations": [
+    "dLive width labels are not ReaEQ octave widths; always use this calibration.",
+    "Narrowest dLive width is about 0.318 oct ReaEQ-equivalent at +12 dB, 0.374 at +6 dB, 0.390 at +3 dB. ReaEQ bands narrower than that cannot be matched exactly.",
+    "High shelves above about 8 kHz hit the 20 kHz dLive limit, so the transition point cannot be placed exactly.",
+    "The gain model is measured at |gain| = 3, 6, 12 dB; values outside that range are clamped/interpolated.",
+    "Shelf frequency scaling was measured at +12 dB only."
+  ],
+  "widths": [
+    {
+      "index": 0,
+      "label": "1.5",
+      "bw_12_db_oct": 3.34458,
+      "bw_6_db_oct": 3.73983,
+      "bw_3_db_oct": 3.84853,
+      "q_12_db": 0.348014,
+      "q_6_db": 0.296336,
+      "q_3_db": 0.283756,
+      "gain_exponent": 0.779316,
+      "bw_6_over_12": 1.11818,
+      "bw_3_over_12": 1.15068
+    },
+    {
+      "index": 1,
+      "label": "1.4",
+      "bw_12_db_oct": 3.17118,
+      "bw_6_db_oct": 3.55795,
+      "bw_3_db_oct": 3.66479,
+      "q_12_db": 0.374796,
+      "q_6_db": 0.318968,
+      "q_3_db": 0.305439,
+      "gain_exponent": 0.80263,
+      "bw_6_over_12": 1.12197,
+      "bw_3_over_12": 1.15565
+    },
+    {
+      "index": 2,
+      "label": "1.3",
+      "bw_12_db_oct": 2.99211,
+      "bw_6_db_oct": 3.36714,
+      "bw_3_db_oct": 3.47172,
+      "q_12_db": 0.405485,
+      "q_6_db": 0.34524,
+      "q_3_db": 0.330485,
+      "gain_exponent": 0.824693,
+      "bw_6_over_12": 1.12534,
+      "bw_3_over_12": 1.16029
+    },
+    {
+      "index": 3,
+      "label": "1.2",
+      "bw_12_db_oct": 2.8038,
+      "bw_6_db_oct": 3.16735,
+      "bw_3_db_oct": 3.26858,
+      "q_12_db": 0.441684,
+      "q_6_db": 0.375881,
+      "q_3_db": 0.359909,
+      "gain_exponent": 0.850902,
+      "bw_6_over_12": 1.12966,
+      "bw_3_over_12": 1.16577
+    },
+    {
+      "index": 4,
+      "label": "1.1",
+      "bw_12_db_oct": 2.61007,
+      "bw_6_db_oct": 2.96013,
+      "bw_3_db_oct": 3.05865,
+      "q_12_db": 0.483984,
+      "q_6_db": 0.411758,
+      "q_3_db": 0.39413,
+      "gain_exponent": 0.879075,
+      "bw_6_over_12": 1.13412,
+      "bw_3_over_12": 1.17186
+    },
+    {
+      "index": 5,
+      "label": "1",
+      "bw_12_db_oct": 2.40892,
+      "bw_6_db_oct": 2.74348,
+      "bw_3_db_oct": 2.8377,
+      "q_12_db": 0.534594,
+      "q_6_db": 0.454672,
+      "q_3_db": 0.435282,
+      "gain_exponent": 0.908228,
+      "bw_6_over_12": 1.13888,
+      "bw_3_over_12": 1.178
+    },
+    {
+      "index": 6,
+      "label": "0.95",
+      "bw_12_db_oct": 2.30615,
+      "bw_6_db_oct": 2.63149,
+      "bw_3_db_oct": 2.72327,
+      "q_12_db": 0.563632,
+      "q_6_db": 0.4794,
+      "q_3_db": 0.459016,
+      "gain_exponent": 0.922581,
+      "bw_6_over_12": 1.14107,
+      "bw_3_over_12": 1.18087
+    },
+    {
+      "index": 7,
+      "label": "0.9",
+      "bw_12_db_oct": 2.20051,
+      "bw_6_db_oct": 2.51645,
+      "bw_3_db_oct": 2.6061,
+      "q_12_db": 0.596128,
+      "q_6_db": 0.506981,
+      "q_3_db": 0.485273,
+      "gain_exponent": 0.938281,
+      "bw_6_over_12": 1.14358,
+      "bw_3_over_12": 1.18432
+    },
+    {
+      "index": 8,
+      "label": "0.85",
+      "bw_12_db_oct": 2.09416,
+      "bw_6_db_oct": 2.39993,
+      "bw_3_db_oct": 2.4868,
+      "q_12_db": 0.631953,
+      "q_6_db": 0.537373,
+      "q_3_db": 0.514477,
+      "gain_exponent": 0.953043,
+      "bw_6_over_12": 1.14601,
+      "bw_3_over_12": 1.18749
+    },
+    {
+      "index": 9,
+      "label": "0.8",
+      "bw_12_db_oct": 1.98433,
+      "bw_6_db_oct": 2.27909,
+      "bw_3_db_oct": 2.36325,
+      "q_12_db": 0.672746,
+      "q_6_db": 0.571984,
+      "q_3_db": 0.547608,
+      "gain_exponent": 0.969168,
+      "bw_6_over_12": 1.14855,
+      "bw_3_over_12": 1.19096
+    },
+    {
+      "index": 10,
+      "label": "3/4",
+      "bw_12_db_oct": 1.87281,
+      "bw_6_db_oct": 2.15583,
+      "bw_3_db_oct": 2.23667,
+      "q_12_db": 0.718794,
+      "q_6_db": 0.611076,
+      "q_3_db": 0.584977,
+      "gain_exponent": 0.984917,
+      "bw_6_over_12": 1.15112,
+      "bw_3_over_12": 1.19429
+    },
+    {
+      "index": 11,
+      "label": "0.7",
+      "bw_12_db_oct": 1.76021,
+      "bw_6_db_oct": 2.03068,
+      "bw_3_db_oct": 2.10839,
+      "q_12_db": 0.770902,
+      "q_6_db": 0.655281,
+      "q_3_db": 0.627194,
+      "gain_exponent": 1.00022,
+      "bw_6_over_12": 1.15366,
+      "bw_3_over_12": 1.1978
+    },
+    {
+      "index": 12,
+      "label": "2/3",
+      "bw_12_db_oct": 1.68349,
+      "bw_6_db_oct": 1.94509,
+      "bw_3_db_oct": 2.02039,
+      "q_12_db": 0.81021,
+      "q_6_db": 0.68862,
+      "q_3_db": 0.659102,
+      "gain_exponent": 1.01118,
+      "bw_6_over_12": 1.1554,
+      "bw_3_over_12": 1.20013
+    },
+    {
+      "index": 13,
+      "label": "0.6",
+      "bw_12_db_oct": 1.52716,
+      "bw_6_db_oct": 1.76968,
+      "bw_3_db_oct": 1.83973,
+      "q_12_db": 0.901985,
+      "q_6_db": 0.766525,
+      "q_3_db": 0.733756,
+      "gain_exponent": 1.03178,
+      "bw_6_over_12": 1.1588,
+      "bw_3_over_12": 1.20467
+    },
+    {
+      "index": 14,
+      "label": "0.55",
+      "bw_12_db_oct": 1.40807,
+      "bw_6_db_oct": 1.63518,
+      "bw_3_db_oct": 1.7007,
+      "q_12_db": 0.985026,
+      "q_6_db": 0.836998,
+      "q_3_db": 0.801355,
+      "gain_exponent": 1.04655,
+      "bw_6_over_12": 1.16129,
+      "bw_3_over_12": 1.20783
+    },
+    {
+      "index": 15,
+      "label": "0.5",
+      "bw_12_db_oct": 1.2869,
+      "bw_6_db_oct": 1.49743,
+      "bw_3_db_oct": 1.55855,
+      "q_12_db": 1.08474,
+      "q_6_db": 0.921715,
+      "q_3_db": 0.882333,
+      "gain_exponent": 1.06151,
+      "bw_6_over_12": 1.16359,
+      "bw_3_over_12": 1.21109
+    },
+    {
+      "index": 16,
+      "label": "0.45",
+      "bw_12_db_oct": 1.16415,
+      "bw_6_db_oct": 1.35723,
+      "bw_3_db_oct": 1.4133,
+      "q_12_db": 1.206275,
+      "q_6_db": 1.02494,
+      "q_3_db": 0.981281,
+      "gain_exponent": 1.07531,
+      "bw_6_over_12": 1.16585,
+      "bw_3_over_12": 1.21402
+    },
+    {
+      "index": 17,
+      "label": "0.4",
+      "bw_12_db_oct": 1.03977,
+      "bw_6_db_oct": 1.21438,
+      "bw_3_db_oct": 1.26515,
+      "q_12_db": 1.357933,
+      "q_6_db": 1.15383,
+      "q_3_db": 1.10481,
+      "gain_exponent": 1.08809,
+      "bw_6_over_12": 1.16793,
+      "bw_3_over_12": 1.21676
+    },
+    {
+      "index": 18,
+      "label": "1/3",
+      "bw_12_db_oct": 0.871287,
+      "bw_6_db_oct": 1.01989,
+      "bw_3_db_oct": 1.06356,
+      "q_12_db": 1.630922,
+      "q_6_db": 1.38568,
+      "q_3_db": 1.32638,
+      "gain_exponent": 1.10445,
+      "bw_6_over_12": 1.17055,
+      "bw_3_over_12": 1.22068
+    },
+    {
+      "index": 19,
+      "label": "0.3",
+      "bw_12_db_oct": 0.786081,
+      "bw_6_db_oct": 0.9211,
+      "bw_3_db_oct": 0.96075,
+      "q_12_db": 1.812793,
+      "q_6_db": 1.54012,
+      "q_3_db": 1.47442,
+      "gain_exponent": 1.11158,
+      "bw_6_over_12": 1.17176,
+      "bw_3_over_12": 1.2222
+    },
+    {
+      "index": 20,
+      "label": "1/4",
+      "bw_12_db_oct": 0.657095,
+      "bw_6_db_oct": 0.770994,
+      "bw_3_db_oct": 0.804576,
+      "q_12_db": 2.176702,
+      "q_6_db": 1.84922,
+      "q_3_db": 1.77027,
+      "gain_exponent": 1.12145,
+      "bw_6_over_12": 1.17334,
+      "bw_3_over_12": 1.22444
+    },
+    {
+      "index": 21,
+      "label": "0.2",
+      "bw_12_db_oct": 0.527191,
+      "bw_6_db_oct": 0.619278,
+      "bw_3_db_oct": 0.64647,
+      "q_12_db": 2.721403,
+      "q_6_db": 2.31185,
+      "q_3_db": 2.21317,
+      "gain_exponent": 1.12978,
+      "bw_6_over_12": 1.17468,
+      "bw_3_over_12": 1.22625
+    },
+    {
+      "index": 22,
+      "label": "1/6",
+      "bw_12_db_oct": 0.440094,
+      "bw_6_db_oct": 0.517197,
+      "bw_3_db_oct": 0.54015,
+      "q_12_db": 3.265476,
+      "q_6_db": 2.77474,
+      "q_3_db": 2.65548,
+      "gain_exponent": 1.13335,
+      "bw_6_over_12": 1.1752,
+      "bw_3_over_12": 1.22735
+    },
+    {
+      "index": 23,
+      "label": "0.13",
+      "bw_12_db_oct": 0.343927,
+      "bw_6_db_oct": 0.404261,
+      "bw_3_db_oct": 0.422271,
+      "q_12_db": 4.184855,
+      "q_6_db": 3.55688,
+      "q_3_db": 3.40451,
+      "gain_exponent": 1.13571,
+      "bw_6_over_12": 1.17543,
+      "bw_3_over_12": 1.22779
+    },
+    {
+      "index": 24,
+      "label": "1/9",
+      "bw_12_db_oct": 0.317621,
+      "bw_6_db_oct": 0.373535,
+      "bw_3_db_oct": 0.389924,
+      "q_12_db": 4.53303,
+      "q_6_db": 3.85156,
+      "q_3_db": 3.689,
+      "gain_exponent": 1.13619,
+      "bw_6_over_12": 1.17604,
+      "bw_3_over_12": 1.22764
+    }
+  ],
+  "mapping_examples": [
+    {
+      "reaeq_bw_oct": 0.5,
+      "gain_db": 12,
+      "dlive_index": 21,
+      "dLive_width": "0.2"
+    },
+    {
+      "reaeq_bw_oct": 0.75,
+      "gain_db": 12,
+      "dlive_index": 19,
+      "dLive_width": "0.3"
+    },
+    {
+      "reaeq_bw_oct": 0.75,
+      "gain_db": 6,
+      "dlive_index": 20,
+      "dLive_width": "1/4"
+    },
+    {
+      "reaeq_bw_oct": 1.0,
+      "gain_db": 12,
+      "dlive_index": 17,
+      "dLive_width": "0.4"
+    },
+    {
+      "reaeq_bw_oct": 1.0,
+      "gain_db": 6,
+      "dlive_index": 18,
+      "dLive_width": "1/3"
+    },
+    {
+      "reaeq_bw_oct": 1.5,
+      "gain_db": 12,
+      "dlive_index": 13,
+      "dLive_width": "0.6"
+    },
+    {
+      "reaeq_bw_oct": 1.5,
+      "gain_db": 6,
+      "dlive_index": 15,
+      "dLive_width": "0.5"
+    },
+    {
+      "reaeq_bw_oct": 2.0,
+      "gain_db": 12,
+      "dlive_index": 9,
+      "dLive_width": "0.8"
+    },
+    {
+      "reaeq_bw_oct": 2.0,
+      "gain_db": 6,
+      "dlive_index": 11,
+      "dLive_width": "0.7"
+    }
+  ],
+  "width_labels": [
+    "1.5",
+    "1.4",
+    "1.3",
+    "1.2",
+    "1.1",
+    "1",
+    "0.95",
+    "0.9",
+    "0.85",
+    "0.8",
+    "3/4",
+    "0.7",
+    "2/3",
+    "0.6",
+    "0.55",
+    "0.5",
+    "0.45",
+    "0.4",
+    "1/3",
+    "0.3",
+    "1/4",
+    "0.2",
+    "1/6",
+    "0.13",
+    "1/9"
+  ]
+}
